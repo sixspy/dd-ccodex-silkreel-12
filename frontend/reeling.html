@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>索绪泡沫 · 缫丝煮茧台</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body data-page="reeling">
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">索绪<em>泡沫达标闸</em></div>
+      <div><span id="userbar" class="muted"></span><button id="logout-btn" class="btn ghost" type="button">退出</button></div>
+    </div>
+    <nav class="hnav">
+      <a href="/index.html">总览</a>
+      <a href="/reeling.html">索绪泡沫</a>
+      <a href="/hang.html">挂绪台账</a>
+      <a href="/cocoon.html">茧批分拣</a>
+      <a href="/cook.html">煮茧场次</a>
+      <a href="/denier.html">纤度封存</a>
+      <a href="/skein.html">丝绞发运</a>
+      <a href="/stubs.html">外设空桩</a>
+    </nav>
+    <div id="stepbar" class="stepbar"></div>
+    <div id="page-err"></div>
+    <div class="card">
+      <h2>索绪锅泡沫簿登记（泡沫灯）</h2>
+      <p class="muted">丑班只核本锅泡沫簿；泡沫层高 &gt; 限值即「泡沫过高禁挂新绪头」，读数照实上报，禁止刷假绿。</p>
+      <form id="foam-form" class="inline">
+        <label>索绪锅编号</label><input name="pot_code" value="索绪锅-丑班-01" required />
+        <label>泡沫层高 mm</label><input name="foam_mm" type="number" step="0.1" required />
+        <label>班次</label><input name="shift_code" value="丑班" />
+        <label>备注</label><input name="note" />
+        <button class="btn" type="submit">登记泡沫读数</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>泡沫灯与挂绪戳（同窗）</h2>
+      <p class="muted">泡沫灯照实显红/绿；挂绪可挂灯与泡沫灯同源，禁止在本页把过高刷成可挂。</p>
+      <div id="reeling-pots"></div>
+    </div>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

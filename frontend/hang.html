@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>挂绪台账 · 缫丝煮茧台</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body data-page="hang">
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">挂绪<em>影子匣与正式台账</em></div>
+      <div><span id="userbar" class="muted"></span><button id="logout-btn" class="btn ghost" type="button">退出</button></div>
+    </div>
+    <nav class="hnav">
+      <a href="/index.html">总览</a>
+      <a href="/reeling.html">索绪泡沫</a>
+      <a href="/hang.html">挂绪台账</a>
+      <a href="/cocoon.html">茧批分拣</a>
+      <a href="/cook.html">煮茧场次</a>
+      <a href="/denier.html">纤度封存</a>
+      <a href="/skein.html">丝绞发运</a>
+      <a href="/stubs.html">外设空桩</a>
+    </nav>
+    <div id="stepbar" class="stepbar"></div>
+    <div id="page-err"></div>
+    <div class="card">
+      <h2>挂新绪头请求（一律先进影子挂绪匣）</h2>
+      <p class="muted">泡沫过高则影子条冻结、正式栏不增行；达标后持「泡沫挂绪锁」原子迁入正式区。无直写正式区入口。</p>
+      <form id="hang-form" class="inline">
+        <label>索绪锅编号</label><input name="pot_code" value="索绪锅-丑班-01" required />
+        <label>绪头号</label><input name="thread_head_code" required />
+        <label>班次</label><input name="shift_code" value="丑班" />
+        <label>备注</label><input name="note" />
+        <button class="btn" type="submit">送入影子匣</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>影子挂绪匣（冻结/待升正）</h2>
+      <div id="shadow-list"></div>
+    </div>
+    <div class="card">
+      <h2>正式挂绪台账（原子迁入）</h2>
+      <div id="formal-list"></div>
+    </div>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

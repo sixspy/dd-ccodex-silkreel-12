@@ -9,6 +9,7 @@ from backend import (
     denier_seal_flow,
     denier_stub,
     bath_stub,
+    reeling_overview_flow,
     ship_flow,
     skein_flow,
     store,
@@ -59,6 +60,7 @@ def dashboard(conn) -> dict:
             "denier_meter": denier_stub.read(conn),
             "cook_bath": bath_stub.read(conn),
         },
+        "reeling": reeling_overview_flow.reeling_dashboard_block(conn),
         "warehouse_slots_free": _free_slots(conn),
     }
 

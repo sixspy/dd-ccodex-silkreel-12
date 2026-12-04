@@ -204,6 +204,23 @@
           );
         });
       }
+      // 索绪泡沫读板：总览只读展示，不提供挂绪写口（禁止借总览代挂）
+      const reelHost = document.getElementById("reeling-board");
+      if (reelHost && data.reeling) {
+        reelHost.innerHTML = "";
+        reelHost.appendChild(
+          el("p", {
+            className: "muted",
+            text:
+              "正式挂绪 " +
+              data.reeling.formal_total +
+              " · 影子待升正 " +
+              data.reeling.shadow_pending_total +
+              "（只读，挂绪请到挂绪台账页）",
+          })
+        );
+        data.reeling.pots.forEach((pot) => reelHost.appendChild(foamBadge(pot)));
+      }
     } catch (e) {
       flash(err, e.message, "err");
     }
@@ -507,6 +524,149 @@
     });
   }
 
+  function foamBadge(pot) {
+    // 泡沫灯照实显：过高红、达标绿，读口口径来自后端同源闸口，页面不自行翻绿
+    const foamText = pot.foam_mm == null ? "无读数" : pot.foam_mm + "mm";
+    const foamCls = "badge " + (pot.foam_too_high ? "lock" : "ok");
+    const hangCls = "badge " + (pot.can_hang ? "ok" : "lock");
+    return el("div", { className: "card" }, [
+      el("h3", { text: pot.pot_code }),
+      el("p", null, [
+        el("span", { className: foamCls, text: "泡沫灯：" + (pot.foam_too_high ? "过高 " : "达标 ") + foamText }),
+      ]),
+      el("p", null, [
+        el("span", { className: hangCls, text: "挂绪戳：" + (pot.can_hang ? "可挂" : "禁挂") }),
+        el("span", { className: "muted", text: "　" + pot.hang_gate_reason }),
+      ]),
+      el("p", { className: "muted", text: "影子待升正 " + pot.shadow_pending + " · 正式挂绪 " + pot.formal_hangs }),
+    ]);
+  }
+
+  async function reelingPage() {
+    if (!requireAuth()) return;
+    paintUserBar();
+    loadMetaStepbar();
+    const err = document.getElementById("page-err");
+    const host = document.getElementById("reeling-pots");
+    const form = document.getElementById("foam-form");
+    async function reload() {
+      try {
+        const data = await api("/api/reeling/page");
+        if (host) {
+          host.innerHTML = "";
+          if (!data.pots.length) {
+            host.appendChild(el("p", { className: "muted", text: "暂无泡沫簿读数。" }));
+          }
+          data.pots.forEach((pot) => host.appendChild(foamBadge(pot)));
+        }
+      } catch (e) {
+        flash(err, e.message, "err");
+      }
+    }
+    if (form) {
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(form);
+        try {
+          await api("/api/reeling/foam", {
+            method: "POST",
+            body: {
+              pot_code: fd.get("pot_code"),
+              foam_mm: parseFloat(fd.get("foam_mm")),
+              shift_code: fd.get("shift_code") || "丑班",
+              note: fd.get("note") || "",
+            },
+          });
+          form.reset();
+          reload();
+        } catch (e) {
+          flash(err, e.message, "err");
+        }
+      });
+    }
+    reload();
+  }
+
+  async function hangPage() {
+    if (!requireAuth()) return;
+    paintUserBar();
+    loadMetaStepbar();
+    const err = document.getElementById("page-err");
+    const shadowHost = document.getElementById("shadow-list");
+    const formalHost = document.getElementById("formal-list");
+    const form = document.getElementById("hang-form");
+    async function reload() {
+      try {
+        const data = await api("/api/reeling/hangs");
+        if (shadowHost) {
+          shadowHost.innerHTML = "";
+          if (!data.shadow_rows.length) {
+            shadowHost.appendChild(el("p", { className: "muted", text: "影子匣无冻结请求。" }));
+          }
+          data.shadow_rows.forEach((row) => {
+            const card = el("div", { className: "card" }, [
+              el("h3", { text: row.thread_head_code + "（" + row.pot_code + "）" }),
+              el("p", { className: "muted", text: "状态：" + row.status + " · 班次 " + row.shift_code }),
+            ]);
+            const btn = el("button", {
+              className: "btn",
+              text: "持泡沫挂绪锁升正",
+              onClick: async () => {
+                try {
+                  await api("/api/reeling/hangs/" + row.id + "/promote", { method: "POST" });
+                  reload();
+                } catch (e) {
+                  flash(err, e.message, "err");
+                }
+              },
+            });
+            card.appendChild(btn);
+            shadowHost.appendChild(card);
+          });
+        }
+        if (formalHost) {
+          formalHost.innerHTML = "";
+          formalHost.appendChild(
+            renderTable(
+              [
+                { key: "thread_head_code", label: "绪头号" },
+                { key: "pot_code", label: "索绪锅" },
+                { key: "source_shadow_id", label: "来源影子条" },
+                { key: "lock_generation", label: "锁代次" },
+                { key: "promoted_at", label: "升正时刻" },
+              ],
+              data.formal_rows
+            )
+          );
+        }
+      } catch (e) {
+        flash(err, e.message, "err");
+      }
+    }
+    if (form) {
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(form);
+        try {
+          await api("/api/reeling/hangs", {
+            method: "POST",
+            body: {
+              pot_code: fd.get("pot_code"),
+              thread_head_code: fd.get("thread_head_code"),
+              shift_code: fd.get("shift_code") || "丑班",
+              note: fd.get("note") || "",
+            },
+          });
+          form.reset();
+          reload();
+        } catch (e) {
+          flash(err, e.message, "err");
+        }
+      });
+    }
+    reload();
+  }
+
   const page = document.body && document.body.dataset.page;
   markNav();
   if (page === "login") loginPage();
@@ -516,4 +676,6 @@
   else if (page === "denier") denierPage();
   else if (page === "skein") skeinPage();
   else if (page === "stubs") stubsPage();
+  else if (page === "reeling") reelingPage();
+  else if (page === "hang") hangPage();
 })();

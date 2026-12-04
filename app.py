@@ -20,6 +20,10 @@ from backend import (
     mutex,
     policy,
     reports,
+    reeling_foam_flow,
+    reeling_hang_flow,
+    reeling_lock_flow,
+    reeling_overview_flow,
     ship_flow,
     skein_flow,
     silk_rules,
@@ -480,12 +484,85 @@ def api_ship(body: ShipBody, authorization: str | None = Header(default=None)):
         raise map_err(e) from e
 
 
+# ---------- silkreel-12 索绪泡沫与挂绪（乙路径：影子挂绪匣 → 原子迁入正式区） ----------
+class FoamBody(BaseModel):
+    pot_code: str
+    foam_mm: float
+    shift_code: str = "丑班"
+    note: str = ""
+
+
+class HangBody(BaseModel):
+    pot_code: str
+    thread_head_code: str
+    shift_code: str = "丑班"
+    note: str = ""
+
+
+@app.get("/api/reeling/page")
+def api_reeling_page(authorization: str | None = Header(default=None)):
+    actor_from(authorization)
+    return reeling_overview_flow.reeling_page(db())
+
+
+@app.get("/api/reeling/pots/{pot_code}/foam")
+def api_pot_foam(pot_code: str, authorization: str | None = Header(default=None)):
+    actor_from(authorization)
+    return reeling_foam_flow.gate_for(db(), pot_code)
+
+
+@app.post("/api/reeling/foam")
+def api_record_foam(body: FoamBody, authorization: str | None = Header(default=None)):
+    user = actor_from(authorization, write=True)
+    try:
+        return reeling_foam_flow.record_foam(
+            db(),
+            pot_code=body.pot_code,
+            foam_mm=body.foam_mm,
+            shift_code=body.shift_code,
+            note=body.note,
+            actor=user["login_name"],
+        )
+    except Exception as e:
+        raise map_err(e) from e
+
+
+@app.get("/api/reeling/hangs")
+def api_list_hangs(authorization: str | None = Header(default=None)):
+    actor_from(authorization)
+    return reeling_hang_flow.hang_board(db())
+
+
+@app.post("/api/reeling/hangs")
+def api_request_hang(body: HangBody, authorization: str | None = Header(default=None)):
+    user = actor_from(authorization, write=True)
+    try:
+        return reeling_hang_flow.request_hang(
+            db(),
+            pot_code=body.pot_code,
+            thread_head_code=body.thread_head_code,
+            shift_code=body.shift_code,
+            note=body.note,
+            actor=user["login_name"],
+        )
+    except Exception as e:
+        raise map_err(e) from e
+
+
+@app.post("/api/reeling/hangs/{shadow_id}/promote")
+def api_promote_hang(shadow_id: int, authorization: str | None = Header(default=None)):
+    user = actor_from(authorization, write=True)
+    try:
+        return reeling_hang_flow.promote(db(), shadow_id, user["login_name"])
+    except Exception as e:
+        raise map_err(e) from e
+
+
 # ---------- stubs ----------
 class StubPatch(BaseModel):
     linked: bool | None = None
     last_denier: float | None = None
     last_temp_c: float | None = None
-
 
 @app.get("/api/stubs/denier")
 def api_stub_denier(authorization: str | None = Header(default=None)):

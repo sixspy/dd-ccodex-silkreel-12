@@ -209,6 +209,49 @@ CREATE TABLE IF NOT EXISTS stub_cook_bath (
   last_temp_c REAL,
   updated_at TEXT
 );
+
+-- silkreel-12 索绪锅泡沫簿：丑班只核本锅泡沫簿，每锅一条最新读数
+CREATE TABLE IF NOT EXISTS reel_foam_log (
+  id INTEGER PRIMARY KEY,
+  pot_code TEXT NOT NULL,
+  foam_mm REAL NOT NULL,
+  foam_limit_mm REAL NOT NULL,
+  foam_too_high INTEGER NOT NULL,
+  shift_code TEXT NOT NULL DEFAULT '',
+  operator TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  recorded_at TEXT NOT NULL
+);
+
+-- 乙路径唯一写口：影子挂绪匣。泡沫过高的挂绪请求一律落此匣冻结，
+-- 正式挂绪栏升正前冻结不动，齐套后原子迁入 reel_formal_hangs。
+CREATE TABLE IF NOT EXISTS reel_shadow_hangs (
+  id INTEGER PRIMARY KEY,
+  pot_code TEXT NOT NULL,
+  thread_head_code TEXT NOT NULL,
+  shift_code TEXT NOT NULL DEFAULT '',
+  operator TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT '影子冻结',
+  promoted INTEGER NOT NULL DEFAULT 0,
+  formal_hang_id INTEGER,
+  created_at TEXT NOT NULL,
+  UNIQUE(pot_code, thread_head_code)
+);
+
+-- 正式挂绪台账：只接受由影子匣持「泡沫挂绪锁」原子迁入的行，禁止直写
+CREATE TABLE IF NOT EXISTS reel_formal_hangs (
+  id INTEGER PRIMARY KEY,
+  pot_code TEXT NOT NULL,
+  thread_head_code TEXT NOT NULL,
+  shift_code TEXT NOT NULL DEFAULT '',
+  operator TEXT NOT NULL DEFAULT '',
+  source_shadow_id INTEGER NOT NULL,
+  lock_generation INTEGER NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  promoted_at TEXT NOT NULL,
+  UNIQUE(pot_code, thread_head_code)
+);
 """
 
 
